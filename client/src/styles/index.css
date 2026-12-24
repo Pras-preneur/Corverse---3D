@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* "Crystal Coral": the dark palette shared with MEMORA. */
+@theme {
+  --color-bg: #08090d;
+  --color-surface: #11131a;
+  --color-ink: #f4f0ed;
+  --color-coral: #ff8f91;
+  --color-crystal: #a9ddf2;
+  --color-lavender: #b8a5e8;
+  --color-rose: #e8b6ca;
+  --color-electric: #ff8f91;
+  --color-cyan: #a9ddf2;
+  --color-violet: #b8a5e8;
+  --color-pink: #ff8f91;
+  --color-done: #7ed9a0;
+  --color-ready: #f2c078;
+  --color-slate-300: #d5d1d3;
+  --color-slate-400: #a6a6b0;
+  --color-slate-500: #8a8c99;
+  --color-slate-600: #5d606d;
+
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-flow: flow 8s linear infinite;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-pop: pop 0.35s ease-out;
+
+  @keyframes float { 50% { transform: translateY(-14px); } }
+  @keyframes flow { to { background-position: 200% center; } }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @keyframes pop { from { transform: scale(0.85); opacity: 0; } }
+}
+
+:root {
+  color-scheme: dark;
+  --chart-grid: #232733;
+  --chart-axis: #343949;
+  --chart-text: #a6a6b0;
+  --chart-muted: #4a4e5e;
+  --chart-cursor: #f4f0ed0d;
+}
+
+body {
+  margin: 0;
+  text-shadow: 0 1px 10px rgb(8 9 13 / 0.9);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+@layer components {
+  .glass {
+    @apply rounded-2xl border border-ink/10 backdrop-blur-md;
+    background: linear-gradient(145deg, rgb(22 25 36 / 0.72), rgb(13 15 22 / 0.86));
+    box-shadow: 0 18px 44px rgb(3 4 8 / 0.56), inset 0 1px 0 rgb(244 240 237 / 0.1);
+  }
+  .lift {
+    @apply transition duration-300 hover:-translate-y-1.5 hover:border-crystal/40 hover:shadow-2xl hover:shadow-coral/15;
+  }
+  .btn {
+    @apply relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full border border-ink/15 bg-surface/70 px-4 py-2 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 hover:border-electric hover:text-electric active:translate-y-0 active:scale-95 disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-primary {
+    text-shadow: none;
+    @apply border-transparent bg-linear-to-r from-coral via-rose to-lavender text-bg shadow-lg shadow-coral/20 hover:text-bg hover:shadow-xl hover:shadow-coral/30 hover:brightness-110;
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.6s;
+  }
+  .btn-primary:hover::after {
+    transform: translateX(120%);
+  }
+  .field {
+    @apply w-full rounded-lg border border-ink/15 bg-surface px-2 py-1.5 font-mono text-sm focus:border-electric focus:outline-none;
+  }
+  .data {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .data th {
+    @apply border-b border-ink/10 px-3 py-2 font-semibold text-slate-400;
+  }
+  .data td {
+    @apply border-b border-ink/5 px-3 py-2 font-mono;
+  }
+  .data tbody tr {
+    @apply transition-colors hover:bg-electric/5;
+  }
+  .gradient-text {
+    @apply animate-flow bg-linear-to-r from-crystal via-coral to-crystal bg-clip-text text-transparent;
+    background-size: 200% auto;
+    text-shadow: none;
+  }
+}
+
+/* A soft shade behind the Home headline, so the bright background does not cut through it */
+.hero-dim {
+  position: relative;
+  isolation: isolate;
+}
+.hero-dim::before {
+  content: "";
+  position: absolute;
+  inset: -3rem -1rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(8 9 13 / 0.92) 55%, rgb(8 9 13 / 0.7) 75%, transparent);
+}
+
+/* The CPU scene behind every page, with a scrim so text stays readable */
+.hw-world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 45% at 25% 20%, rgb(169 221 242 / 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 80% 70%, rgb(184 165 232 / 0.14), transparent 60%);
+}
+.hw-world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 42%, transparent 40%, rgb(8 9 13 / 0.35));
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-electric);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
