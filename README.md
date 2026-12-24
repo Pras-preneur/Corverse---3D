@@ -6,6 +6,7 @@ An interactive website that teaches and simulates multi-core process scheduling.
 
 - **Look:** dark "Crystal Coral" theme with an animated 3D processor behind every page; a Home page with a live mini simulator, algorithm comparison, quiz and FAQ.
 - **Algorithms:** FCFS, Shortest Job First, Round Robin and Priority (preemptive or not, with aging), on 1 to 16 cores, with optional context switch overhead.
+- **Simulator page:** a short introduction, editable processes, a Run simulation button, step-by-step output and a final results table.
 - **3D simulator:** dispatch, execution, preemption, context switch and completion animations; camera presets; core history; playback from 0.25x to 4x; a 2D view where 3D isn't available.
 - **Analysis:** Gantt chart, plain-language event log, waiting, turnaround and response times, utilization, load imbalance and comparison graphs.
 - **Learning:** 12 chapters with animations and quizzes.

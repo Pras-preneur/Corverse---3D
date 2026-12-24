@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { LIMITS, validateInput } from '../engine/index.js'
+import ProcessTable, { randomWorkload } from '../components/ProcessTable.jsx'
 import { SAMPLES } from '../content/samples.js'
 import { parseWorkload, toCsv, toJson } from '../services/workloadFile.js'
 import { useStore } from '../store/useStore.js'
@@ -34,13 +34,8 @@ function Picture({ processes }) {
   )
 }
 
-const shuffled = () =>
-  Array.from({ length: 6 }, (_, i) => ({ pid: `P${i + 1}`, arrival: i ? Math.floor(Math.random() * 8) : 0, burst: 1 + Math.floor(Math.random() * 9), priority: 1 + Math.floor(Math.random() * 5) }))
-
 export default function Processes() {
-  const { processes, addProcess, updateProcess, removeProcess, setProcesses } = useStore()
-  // Checking is enough here; no need to simulate on every keystroke.
-  const { errors } = validateInput(processes)
+  const { processes, setProcesses } = useStore()
   const [importError, setImportError] = useState('')
 
   const onImport = async (event) => {
@@ -54,8 +49,6 @@ export default function Processes() {
       setImportError(error.message)
     }
   }
-
-  const number = (value) => (value === '' ? '' : Number(value))
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
@@ -76,35 +69,11 @@ export default function Processes() {
 
       <Panel title="Live picture: when each process arrives and how long it needs">
         <Picture processes={processes} />
-        <button className="btn mt-3" onClick={() => setProcesses(shuffled())}>🎲 Random workload</button>
+        <button className="btn mt-3" onClick={() => setProcesses(randomWorkload())}>🎲 Random workload</button>
       </Panel>
 
       <Panel title={`Workload (${processes.length})`}>
-        <div className="overflow-x-auto">
-          <table className="data">
-            <thead><tr><th>PID</th><th>Arrival</th><th>Burst</th><th>Priority</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {processes.map((p) => (
-                <motion.tr key={p.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: processColor(p.pid, processes) }} />
-                      <input className="field min-w-16" value={p.pid} maxLength={12} aria-label="PID" onChange={(e) => updateProcess(p.id, { pid: e.target.value })} />
-                    </div>
-                  </td>
-                  {['arrival', 'burst', 'priority'].map((key) => (
-                    <td key={key}>
-                      <input type="number" min={key === 'burst' ? 1 : 0} max={LIMITS[key]} className="field min-w-16" value={p[key] ?? ''} aria-label={`${p.pid} ${key}`} onChange={(e) => updateProcess(p.id, { [key]: number(e.target.value) })} />
-                    </td>
-                  ))}
-                  <td><button className="btn px-2 py-1" onClick={() => removeProcess(p.id)}>Delete</button></td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <button className="btn mt-3" onClick={addProcess} disabled={processes.length >= LIMITS.processes}>Add process</button>
-        {errors.length > 0 && <ul className="mt-3 list-inside list-disc text-sm text-ready" role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+        <ProcessTable />
       </Panel>
 
       <Panel title="Import and export">

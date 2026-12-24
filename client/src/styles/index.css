@@ -100,6 +100,9 @@ h1, h2, h3 {
   .data tbody tr {
     @apply transition-colors hover:bg-electric/5;
   }
+  .data.compact th, .data.compact td {
+    @apply px-1;
+  }
   .gradient-text {
     @apply animate-flow bg-linear-to-r from-crystal via-coral to-crystal bg-clip-text text-transparent;
     background-size: 200% auto;

@@ -15,8 +15,10 @@ export const useStore = create(
       view: '3d',
       lowGraphics: null, // null means decide from the screen size
       playback: pb.createPlayback(0),
+      ran: null, // the inputs last run on the Simulator page; not saved
 
       setView: (view) => set({ view }),
+      run: () => set((s) => ({ ran: { processes: s.processes, options: s.options } })),
       setLowGraphics: (lowGraphics) => set({ lowGraphics }),
       setOptions: (patch) => set((s) => ({ options: { ...s.options, ...patch } })),
       setProcesses: (processes) => set({ processes: withIds(processes) }),
