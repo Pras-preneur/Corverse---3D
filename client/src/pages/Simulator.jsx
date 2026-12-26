@@ -144,7 +144,6 @@ export default function Simulator() {
   const { result, errors } = useResult()
   const load = useStore((s) => s.load)
   const save = useStore((s) => s.saveSimulation)
-  const [sheet, setSheet] = useState(false)
   const [saveState, setSaveState] = useState('') // '', 'saving' or a message
   // Output appears after Run, and goes away when an input changes.
   const processes = useStore((s) => s.processes)
@@ -227,25 +226,23 @@ export default function Simulator() {
           <strong> 3.</strong> Press Run simulation. <strong>4.</strong> Follow each step and read the final result.
         </p>
       </Panel>
-      <div className="grid gap-4 pb-20 lg:grid-cols-[20rem_1fr] lg:pb-0">
-        <div className={`${sheet ? 'block' : 'hidden'} fixed inset-x-0 bottom-14 z-20 max-h-[60vh] space-y-4 overflow-y-auto border-t border-ink/10 bg-bg p-4 lg:static lg:block lg:max-h-none lg:border-0 lg:p-0`}>
-          <Panel title="Settings"><OptionsForm /></Panel>
-          {current && <Panel title="Playback"><Controls /></Panel>}
-        </div>
-        <div className="min-w-0 space-y-4">
-          <Panel title="Processes">
-            <div className="mb-3 flex flex-wrap gap-2">
-              {SAMPLES.map((sample) => <button key={sample.id} className="btn px-3 py-1" title={sample.note} onClick={() => setProcesses(sample.processes)}>{sample.name}</button>)}
-              <button className="btn px-3 py-1" onClick={() => setProcesses(randomWorkload())}>🎲 Random</button>
-            </div>
-            <ProcessTable />
-            <button className="btn btn-primary mt-4 w-full py-3 text-base" onClick={onRun} disabled={!result}>▶ Run simulation</button>
-          </Panel>
-          <div ref={output} className="scroll-mt-4 space-y-4">
-            {!result && <ErrorNotice errors={errors} />}
-            {result && !current && <p className="glass p-6 text-center text-slate-400" role="status">Press <strong>Run simulation</strong> to see the step-by-step output and final result.</p>}
-            {current && (
-              <>
+      <div className="grid items-start gap-4 lg:grid-cols-[20rem_1fr]">
+        <Panel title="Settings"><OptionsForm /></Panel>
+        <Panel title="Processes" className="min-w-0">
+          <div className="mb-3 flex flex-wrap gap-2">
+            {SAMPLES.map((sample) => <button key={sample.id} className="btn px-3 py-1" title={sample.note} onClick={() => setProcesses(sample.processes)}>{sample.name}</button>)}
+            <button className="btn px-3 py-1" onClick={() => setProcesses(randomWorkload())}>🎲 Random</button>
+          </div>
+          <ProcessTable />
+          <button className="btn btn-primary mt-4 w-full py-3 text-base" onClick={onRun} disabled={!result}>▶ Run simulation</button>
+        </Panel>
+      </div>
+      {/* The output uses the whole width, so the processor is large. */}
+      <div ref={output} className="mt-4 scroll-mt-4 space-y-4">
+        {!result && <ErrorNotice errors={errors} />}
+        {result && !current && <p className="glass p-6 text-center text-slate-400" role="status">Press <strong>Run simulation</strong> to see the step-by-step output and final result.</p>}
+        {current && (
+          <>
             <div className="flex flex-wrap items-center gap-2">
               {webgl ? (
                 ['3d', '2d'].map((v) => (
@@ -256,14 +253,10 @@ export default function Simulator() {
               ) : <p className="text-sm text-ready">This browser has no WebGL, so the 2D view is shown.</p>}
             </div>
             {!flat && <Viewport3D result={result} lowGraphics={lowGraphics} onToggleGraphics={() => setLowGraphics(!lowGraphics)} />}
+            <Panel title="Playback"><Controls /></Panel>
             <Stage result={result} />
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-surface p-2 lg:hidden">
-        <button className="btn w-full" onClick={() => setSheet(!sheet)} aria-expanded={sheet}>{sheet ? 'Hide controls' : 'Show controls'}</button>
+          </>
+        )}
       </div>
     </div>
   )

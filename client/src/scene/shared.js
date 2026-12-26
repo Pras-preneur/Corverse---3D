@@ -33,7 +33,7 @@ export function labelTexture(text, color = '#f4f0ed') {
 // Updates a sprite's text without going through React. An empty string hides it.
 export function setLabel(sprite, text, color, height = 0.35) {
   sprite.visible = text !== ''
-  const key = `${color}|${text}`
+  const key = `${color}|${text}|${height}`
   if (!text || sprite.userData.key === key) return
   const texture = labelTexture(text, color)
   sprite.userData.key = key

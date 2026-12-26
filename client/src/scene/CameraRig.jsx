@@ -8,7 +8,8 @@ function viewFor(command, layout, aspect) {
   const { bounds, zones, cores } = layout
   // Distance at which both the board's width and depth fit the 40 degree view.
   const half = Math.tan((20 * Math.PI) / 180)
-  const fit = Math.max(bounds.width / 2 / (half * aspect), bounds.depth / 2 / half) * 1.04 + bounds.depth * 0.15
+  const depth = bounds.depth + 1.5 // a little of the surrounding hardware stays in view
+  const fit = Math.max(bounds.width / 2 / (half * aspect), depth / 2 / half) * 1.02 + depth * 0.12
   const center = [bounds.centerX, 0, 0]
   switch (command.type) {
     case 'top':
@@ -19,7 +20,7 @@ function viewFor(command, layout, aspect) {
     }
     case 'core': {
       const [x, , z] = cores[command.id - 1]
-      return { position: [x, 8, z + 5.5], target: [x, 0.5, z] }
+      return { position: [x, 3.6, z + 2.5], target: [x, 0.1, z] }
     }
     default:
       return { position: [center[0], fit * 0.9, fit * 0.48], target: center }
@@ -73,7 +74,7 @@ export default function CameraRig({ command, layout, registry, reduced }) {
       makeDefault
       enableDamping
       maxPolarAngle={Math.PI / 2.15}
-      minDistance={3}
+      minDistance={2}
       maxDistance={200}
       onStart={() => {
         goal.current = null

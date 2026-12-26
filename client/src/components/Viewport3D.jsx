@@ -43,7 +43,7 @@ function CoreHistory({ result, id, onClose }) {
   const runs = result.segments.filter((s) => s.core === id).slice(0, 200)
   const stats = result.metrics.cores[id - 1]
   return (
-    <div className="glass absolute top-2 right-2 bottom-16 w-52 overflow-y-auto p-3 text-sm">
+    <div className="glass absolute top-2 right-2 max-h-40 w-44 overflow-y-auto p-3 text-sm">
       <div className="flex items-center justify-between">
         <h3 className="font-bold">Core {id} history</h3>
         <button className="btn px-2 py-0" onClick={onClose} aria-label="Close core history">×</button>
@@ -53,6 +53,49 @@ function CoreHistory({ result, id, onClose }) {
         {runs.length === 0 && <li>Never used</li>}
         {runs.map((r) => <li key={r.start}>t={r.start}–{r.end} {r.type === 'switching' ? `switch to ${r.pid}` : r.pid}</li>)}
       </ul>
+    </div>
+  )
+}
+
+// What the inspected core is doing now, with the running process's control block.
+function Inside({ result, id }) {
+  const time = useStore((s) => Math.floor(s.playback.position))
+  const snapshot = result.snapshots[Math.min(time, result.snapshots.length - 1)]
+  const core = snapshot.cores[id - 1]
+  const spec = result.processes.find((p) => p.pid === core.pid)
+  const now = spec && snapshot.processes[core.pid]
+  const text = {
+    running: `Fetching, decoding and executing ${core.pid}’s instructions.`,
+    switching: `Context switch: saving registers and loading ${core.pid}.`,
+    idle: 'Idle: no process to run, so its units are dark.',
+  }[core.status]
+  const executed = spec ? spec.burst - now.remaining : 0
+  const fields = spec && [
+    ['Process', spec.pid],
+    ['State', core.status === 'switching' ? 'loading' : now.state],
+    ['Arrival', spec.arrival],
+    ['Burst', spec.burst],
+    ['Executed', executed],
+    ['Remaining', now.remaining],
+    ...(result.settings.algorithm === 'priority' ? [['Priority', now.priority]] : []),
+  ]
+  return (
+    <div className="rounded-xl bg-ink/5 px-3 py-2 text-sm">
+      <p role="status"><strong>Inside Core {id}:</strong> {text}</p>
+      {fields && (
+        <>
+          <dl aria-label="Process control block" className="mt-2 flex flex-wrap gap-2 font-mono text-xs">
+            {fields.map(([name, value]) => (
+              <div key={name} className="rounded-lg border border-ink/10 px-3 py-1">
+                <dt className="text-slate-500">{name}</dt>
+                <dd className="text-base">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <progress className="mt-2 h-1.5 w-full accent-cyan" value={executed} max={spec.burst} aria-label={`${spec.pid} progress`} />
+        </>
+      )}
+      <p className="text-xs text-slate-500">The unit activity is an illustration. The scheduler itself works in time units, not single instructions.</p>
     </div>
   )
 }
@@ -112,6 +155,10 @@ export default function Viewport3D({ result, lowGraphics, onToggleGraphics }) {
         <button className="btn px-3 py-1" onClick={() => preset('overview')}>Overview</button>
         <button className="btn px-3 py-1" onClick={() => preset('top')}>Top</button>
         <button className="btn px-3 py-1" onClick={() => preset('queue')}>Queue</button>
+        <select className="field w-auto" aria-label="Look inside a core" value={selected ?? ''} onChange={(e) => (e.target.value ? selectCore(Number(e.target.value)) : preset('overview'))}>
+          <option value="">Look inside a core…</option>
+          {Array.from({ length: result.settings.cores }, (_, i) => <option key={i} value={i + 1}>Core {i + 1}</option>)}
+        </select>
         <select
           className="field w-auto"
           aria-label="Follow process"
@@ -128,7 +175,7 @@ export default function Viewport3D({ result, lowGraphics, onToggleGraphics }) {
         <button className="btn px-3 py-1" onClick={fullScreen}>Full screen</button>
         {blocked && <span className="text-xs text-ready" role="status">This browser doesn’t allow full screen here.</span>}
       </div>
-      <div className="relative h-[60vh] min-h-80 grow overflow-hidden rounded-2xl border border-ink/10">
+      <div className="relative h-[72vh] min-h-96 grow overflow-hidden rounded-2xl border border-ink/10">
         <SceneBoundary>
           <Suspense fallback={<p className="p-6 text-slate-400">Loading the 3D view…</p>}>
             <ProcessorScene
@@ -146,7 +193,8 @@ export default function Viewport3D({ result, lowGraphics, onToggleGraphics }) {
         {selected && selected <= result.settings.cores && <CoreHistory result={result} id={selected} onClose={() => preset('overview')} />}
         <Overlay />
       </div>
-      <p className="text-xs text-slate-500">Drag to rotate, scroll to zoom, right-drag to pan. Click a core for its history.</p>
+      {selected && selected <= result.settings.cores && <Inside result={result} id={selected} />}
+      <p className="text-xs text-slate-500">Drag to rotate, scroll to zoom, right-drag to pan. Click a core to look inside it.</p>
     </div>
   )
 }

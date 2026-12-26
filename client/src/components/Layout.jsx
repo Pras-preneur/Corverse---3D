@@ -52,7 +52,8 @@ function Backdrop() {
   return (
     <>
       <div className="hw-world" aria-hidden="true">
-        {webgl && (
+        {/* Home and Simulator show their own processor. */}
+        {webgl && pathname !== '/' && pathname !== '/simulator' && (
           <SceneGuard>
             <Suspense fallback={null}>
               <CpuWorld route={pathname} />

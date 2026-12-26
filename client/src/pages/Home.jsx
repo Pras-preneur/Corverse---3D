@@ -1,13 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
-import { CountUp, Reveal } from '../components/ui.jsx'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { Reveal } from '../components/ui.jsx'
 import Playground from '../components/home/Playground.jsx'
 import { AlgorithmCards, Challenge, Faq, Heading, Lifecycle, Marquee } from '../components/home/sections.jsx'
 import { TOPICS } from '../content/topics.js'
-import { hasWebGL } from '../scene/webgl.js'
-
-const HeroChip = lazy(() => import('../scene/HeroChip.jsx'))
+import ChipStory from '../components/home/ChipStory.jsx'
 
 const TOPIC_COUNT = TOPICS.length
 const WORDS = ['share the work', 'take turns', 'stay busy', 'beat the queue']
@@ -48,47 +46,26 @@ function RotatingWords({ still }) {
 
 export default function Home() {
   const reducedMotion = useReducedMotion()
-  const [webgl] = useState(hasWebGL)
-  const hero = useRef(null)
-  const visible = useInView(hero, { initial: true })
-  const lite = window.matchMedia('(max-width: 768px)').matches
-
   return (
     <>
-      <section className="mx-auto grid min-h-screen max-w-7xl items-center gap-8 px-4 pt-36 pb-10 xl:pt-28 lg:grid-cols-2">
-        <Reveal className="hero-dim">
-          <p className="inline-block animate-float rounded-full border border-electric/30 bg-surface/70 px-4 py-1 text-sm font-semibold text-electric">✨ Multi-core scheduling, made visual</p>
-          <h1 className="mt-5 text-5xl font-bold md:text-6xl xl:text-7xl">
-            See how cores <RotatingWords still={reducedMotion} />
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-slate-400">
-            CoreVerse 3D teaches multi-core process scheduling: read the idea, run it, then compare what each algorithm costs.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/simulator" className="btn btn-primary px-6 py-3 text-base">🚀 Open Simulator</Link>
-            <a href="#playground" className="btn px-6 py-3 text-base">Play right here ↓</a>
-          </div>
-          <div className="mt-10 grid max-w-md grid-cols-3 gap-3 text-center">
-            {[[4, 'algorithms'], [16, 'cores at most'], [TOPIC_COUNT, 'chapters']].map(([value, label]) => (
-              <div key={label} className="glass lift p-3">
-                <p className="gradient-text font-mono text-3xl font-bold"><CountUp value={value} /></p>
-                <p className="text-xs text-slate-400">{label}</p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-        <div ref={hero} className="h-80 md:h-[34rem]" aria-label="A processor with four glowing cores" role="img">
-          {webgl ? (
-            <Suspense fallback={null}>
-              <HeroChip reducedMotion={reducedMotion} lite={lite} visible={visible} />
-            </Suspense>
-          ) : (
-            <div className="mx-auto grid h-full max-w-xs grid-cols-2 content-center gap-4">
-              {[1, 2, 3, 4].map((n) => <div key={n} className="glass grid aspect-square animate-float place-items-center font-mono text-electric" style={{ animationDelay: `${n * -1.3}s` }}>Core {n}</div>)}
+      <ChipStory
+        intro={(
+          <>
+            <p className="inline-block rounded-full border border-electric/30 bg-surface/70 px-4 py-1 text-sm font-semibold text-electric">Multi-core scheduling, made visual</p>
+            <h1 className="mt-5 text-5xl font-bold md:text-6xl">
+              See how cores <RotatingWords still={reducedMotion} />
+            </h1>
+            <p className="mt-5 text-lg text-slate-300">
+              CoreVerse 3D teaches multi-core process scheduling. Scroll to open a PC down to one CPU core, then run your own simulation.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/simulator" className="btn btn-primary px-6 py-3 text-base">Open Simulator</Link>
+              <a href="#playground" className="btn px-6 py-3 text-base">Play right here ↓</a>
             </div>
-          )}
-        </div>
-      </section>
+            <p className="mt-6 font-mono text-sm text-slate-400">4 algorithms · up to 16 cores · {TOPIC_COUNT} chapters</p>
+          </>
+        )}
+      />
 
       <Marquee />
 

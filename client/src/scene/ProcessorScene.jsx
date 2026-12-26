@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef } from 'react'
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useStore } from '../store/useStore.js'
 import { processColor } from '../components/ui.jsx'
@@ -6,6 +6,8 @@ import Board from './Board.jsx'
 import CameraRig from './CameraRig.jsx'
 import Cores from './Cores.jsx'
 import ProcessCube from './ProcessCube.jsx'
+import Studio from './chip/Studio.jsx'
+import { castShadows } from './shadows.js'
 import { boardLayout, completionOrder, groupByTime, placeProcesses } from './layout.js'
 
 const Effects = lazy(() => import('./Effects.jsx'))
@@ -42,6 +44,12 @@ function Director({ result, layout, frame, registry, reduced }) {
   return null
 }
 
+function Shadowed({ layout, children }) {
+  const group = useRef()
+  useLayoutEffect(() => castShadows(group.current), [layout])
+  return <group ref={group}>{children}</group>
+}
+
 export default function ProcessorScene({ result, command, lowGraphics, reducedMotion, visible, onHover, onSelectCore }) {
   const frame = useRef({ events: [] })
   const registry = useRef({})
@@ -50,16 +58,17 @@ export default function ProcessorScene({ result, command, lowGraphics, reducedMo
   const bursts = useMemo(() => Object.fromEntries(result.processes.map((p) => [p.pid, p.burst])), [result])
 
   return (
-    <Canvas frameloop={visible ? 'always' : 'never'} camera={{ position: [0, 12, 14], fov: 40 }} dpr={lowGraphics ? 1 : [1, 1.75]} gl={{ antialias: !lowGraphics }}>
+    <Canvas frameloop={visible ? 'always' : 'never'} camera={{ position: [0, 12, 14], fov: 40 }} dpr={lowGraphics ? 1 : [1, 1.75]} shadows={!lowGraphics} gl={{ antialias: !lowGraphics }}>
       <color attach="background" args={['#0c0e14']} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[6, 12, 8]} intensity={1.5} />
+      <Studio key={lowGraphics} intensity={0.55} shadows={lowGraphics ? 0 : Math.ceil(layout.bounds.width / 2) + 4} sun={[8, 22, 14]} />
       <Director result={result} layout={layout} frame={frame} registry={registry} reduced={reducedMotion} />
-      <Board layout={layout} />
-      <Cores layout={layout} frame={frame} colors={colors} bursts={bursts} onHover={onHover} onSelect={onSelectCore} />
-      {result.processes.map((p) => (
-        <ProcessCube key={p.pid} pid={p.pid} color={colors[p.pid]} layout={layout} frame={frame} registry={registry} onHover={onHover} />
-      ))}
+      <Shadowed layout={layout}>
+        <Board layout={layout} />
+        <Cores layout={layout} focus={command.type === 'core' ? command.id : null} frame={frame} colors={colors} bursts={bursts} onHover={onHover} onSelect={onSelectCore} />
+        {result.processes.map((p) => (
+          <ProcessCube key={p.pid} pid={p.pid} color={colors[p.pid]} layout={layout} focus={command.type === 'core' ? command.id : null} frame={frame} registry={registry} onHover={onHover} />
+        ))}
+      </Shadowed>
       <CameraRig command={command} layout={layout} registry={registry} reduced={reducedMotion} />
       {!lowGraphics && (
         <Suspense fallback={null}>
